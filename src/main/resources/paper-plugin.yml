@@ -1,0 +1,7 @@
+name: Permafrost
+version: '0.1-BETA'
+main: roguelike.permafrost.Permafrost
+api-version: '1.21'
+load: STARTUP
+authors: [ TheRealSonicdude ]
+description: Survival rework Minecraft plugin

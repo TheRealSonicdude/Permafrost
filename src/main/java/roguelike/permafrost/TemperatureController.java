@@ -10,8 +10,12 @@ import java.util.UUID;
 
 public class TemperatureController {
 
-    public static final int MAX_HEAT = 5;
-    public static final int MAX_FREEZE = 5;
+    public static final int MAX_HEAT = 5; // Will become 10 once overheating gets implemented.
+    public static final int MAX_FREEZE = 10;
+
+    public static final int HEAT_THRESHOLD = 5;
+    public static final int FREEZE_THRESHOLD = 5;
+
     private static final int BAR_SIZE = 10;
 
     public static final int INCREASE_FREEZING_SCALAR = 100;
@@ -70,7 +74,7 @@ public class TemperatureController {
 
         int currentFreezeTicks = player.getFreezeTicks();
 
-        if (temp <= -MAX_FREEZE) {
+        if (temp <= -FREEZE_THRESHOLD) {
 
             if (currentFreezeTicks >= MAX_FREEZE_TICKS) {
                 player.setFreezeTicks(MAX_FREEZE_TICKS);

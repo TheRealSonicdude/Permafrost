@@ -1,5 +1,5 @@
 name: Permafrost
-version: '0.1.1-BETA'
+version: '0.1.2-BETA'
 main: roguelike.permafrost.Permafrost
 api-version: '1.21'
 load: STARTUP

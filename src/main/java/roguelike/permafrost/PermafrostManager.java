@@ -70,6 +70,7 @@ public class PermafrostManager {
                         || !env.hasSkyAccess()
                         || env.isColdBiome();
 
+        /// Actually controls the temperature logic!
         temperatureController.tick(
                 player,
                 heating,
@@ -99,33 +100,6 @@ public class PermafrostManager {
              || biome == Biome.DEEP_DARK;
 
         return new EnvironmentContext(hasSkyAccess, isNight, isColdBiome);
-    }
-
-    /**
-     * Applies freezing to a desired player.
-     * @param player The desired player.
-     */
-    private void applyFreezing(Player player) {
-        int max = player.getMaxFreezeTicks();
-        int current = player.getFreezeTicks();
-
-        // Increase freezing by 1 second per tick
-        int next = Math.min(max, current + 20);
-        player.setFreezeTicks(next);
-    }
-
-    /**
-     * Warms a desired player up.
-     * @param player The desired player.
-     */
-    private void thaw(Player player) {
-        int current = player.getFreezeTicks();
-
-        if (current <= 0) return;
-
-        // Thaw faster than freezing
-        int next = Math.max(0, current - 40);
-        player.setFreezeTicks(next);
     }
 
     private record EnvironmentContext(

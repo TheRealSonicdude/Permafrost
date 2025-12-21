@@ -13,6 +13,8 @@ public class PermafrostManager {
     private final JavaPlugin plugin;
     private BukkitTask task;
 
+    private final TemperatureController temperatureController = new TemperatureController();
+
     public PermafrostManager(JavaPlugin plugin) {
         this.plugin = plugin;
     }
@@ -37,6 +39,10 @@ public class PermafrostManager {
             task.cancel();
             task = null;
         }
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            temperatureController.remove(player);
+        }
     }
 
     /**
@@ -50,21 +56,26 @@ public class PermafrostManager {
     }
 
     /**
-     * Evaluates the players current situation and applies freezing accordingly.
+     * Evaluates a desired player's current situation and applies freezing accordingly.
+     * @param player The desired player.
      */
     private void evaluatePlayer(Player player) {
         EnvironmentContext env = getEnvironment(player);
 
+        HeatSource source = getHeatSource(player, env);
+
+        boolean heating = source != HeatSource.NONE;
         boolean coldContext =
                 env.isNight()
                         || !env.hasSkyAccess()
                         || env.isColdBiome();
 
-        if (coldContext) {
-            applyFreezing(player);
-        } else {
-            thaw(player);
-        }
+        temperatureController.tick(
+                player,
+                heating,
+                source.cap(),
+                coldContext
+        );
     }
 
     /**
@@ -122,4 +133,64 @@ public class PermafrostManager {
             boolean isNight,
             boolean isColdBiome
     ) {}
+
+    /**
+     * Define heat source types here.
+     */
+    private enum HeatSource {
+        NONE(0),
+        SUN(5),
+        CAMPFIRE(5),
+        FIRE(5),
+        LANTERN(3),
+        TORCH(2);
+
+        private final int cap;
+
+        HeatSource(int cap) {
+            this.cap = cap;
+        }
+
+        /**
+         * Returns the maximum amount of heat you can gain from a source.
+         * @return Maximum amount of heat you can gain from a source.
+         */
+        public int cap() {
+            return cap;
+        }
+    }
+
+    /**
+     * Gets the heat source of a desired player. You can also modify this to add or change what counts as specific heat sources.
+     * @param player The desired player.
+     * @param env The environment that the desired player is in.
+     * @return The heat source of the player.
+     */
+    private HeatSource getHeatSource(Player player, EnvironmentContext env) {
+        Block block = player.getLocation().getBlock();
+
+        if (env.hasSkyAccess() && !env.isNight()) {
+            return HeatSource.SUN;
+        }
+
+        int radius = 3;
+        for (int x = -radius; x <= radius; x++) {
+            for (int y = -radius; y <= radius; y++) {
+                for (int z = -radius; z <= radius; z++) {
+
+                    /// Modify what counts as a desired heart source here.
+                    switch (block.getRelative(x, y, z).getType()) {
+                        case CAMPFIRE -> { return HeatSource.CAMPFIRE; }
+                        case FIRE -> { return HeatSource.FIRE; }
+                        case LANTERN -> { return HeatSource.LANTERN; }
+                        case TORCH -> { return HeatSource.TORCH; }
+                    }
+                }
+            }
+        }
+
+        return HeatSource.NONE;
+    }
+
+
 }

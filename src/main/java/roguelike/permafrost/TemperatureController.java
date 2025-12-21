@@ -1,0 +1,110 @@
+package roguelike.permafrost;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.entity.Player;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+public class TemperatureController {
+
+    public static final int MAX_HEAT = 5;
+    public static final int MAX_FREEZE = 5;
+    private static final int BAR_SIZE = 10;
+
+    private final Map<UUID, Integer> temperature = new HashMap<>();
+
+    /**
+     * Loop method.
+     */
+    public void tick(Player player, boolean heating, int heatCap, boolean coldContext) {
+        UUID id = player.getUniqueId();
+        int temp = temperature.getOrDefault(id, 0);
+
+        if (heating) {
+            temp = Math.min(heatCap, temp + 1);
+        } else if (coldContext) {
+            temp = Math.max(-MAX_FREEZE, temp - 1);
+        } else {
+            // Drift toward neutral
+            if (temp > 0) temp--;
+            if (temp < 0) temp++;
+        }
+
+        temperature.put(id, temp);
+
+        applyVanillaFreezing(player, temp);
+        renderBar(player, temp);
+    }
+
+    /**
+     * Stops tracking a desired player's temperature.
+     * @param player The desired player.
+     */
+    public void remove(Player player) {
+        temperature.remove(player.getUniqueId());
+    }
+
+    /**
+     * Gets a desired player's temperature.
+     * @param player The desired player.
+     * @return Their temperature.
+     */
+    public int getTemperature(Player player) {
+        return temperature.getOrDefault(player.getUniqueId(), 0);
+    }
+
+    /**
+     * Applies freezing effect to a player if their temperature is low enough.
+     * @param player The desired player.
+     * @param temp The temperature (presumably of the desired player).
+     */
+    private void applyVanillaFreezing(Player player, int temp) {
+        if (temp <= -MAX_FREEZE) {
+            int max = player.getMaxFreezeTicks();
+            int next = Math.min(max, player.getFreezeTicks() + 20);
+            player.setFreezeTicks(next);
+        } else {
+            int next = Math.max(0, player.getFreezeTicks() - 40);
+            player.setFreezeTicks(next);
+        }
+    }
+
+    /**
+     * Renders a player's temperature bar.
+     * @param player The desired player.
+     * @param temp The temperature (presumably of the desired player).
+     */
+    private void renderBar(Player player, int temp) {
+        Component bar = Component.text("[");
+
+        if (temp < 0) {
+            int freeze = Math.min(-temp, MAX_FREEZE);
+            for (int i = 0; i < BAR_SIZE; i++) {
+                if (i < freeze) {
+                    bar = bar.append(Component.text("█", NamedTextColor.AQUA));
+                } else {
+                    bar = bar.append(Component.text("░", NamedTextColor.DARK_GRAY));
+                }
+            }
+        } else if (temp > 0) {
+            int heat = Math.min(temp, MAX_HEAT);
+            for (int i = 0; i < BAR_SIZE; i++) {
+                if (i >= BAR_SIZE - heat) {
+                    bar = bar.append(Component.text("█", NamedTextColor.GOLD));
+                } else {
+                    bar = bar.append(Component.text("░", NamedTextColor.DARK_GRAY));
+                }
+            }
+        } else {
+            for (int i = 0; i < BAR_SIZE; i++) {
+                bar = bar.append(Component.text("░", NamedTextColor.DARK_GRAY));
+            }
+        }
+
+        bar = bar.append(Component.text("]"));
+        player.sendActionBar(bar);
+    }
+}

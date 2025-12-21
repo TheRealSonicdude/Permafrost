@@ -14,6 +14,9 @@ public class TemperatureController {
     public static final int MAX_FREEZE = 5;
     private static final int BAR_SIZE = 10;
 
+    public static final int INCREASE_FREEZING_SCALAR = 100;
+    public static final int DECREASE_FREEZING_SCALAR = 45;
+
     private final Map<UUID, Integer> temperature = new HashMap<>();
 
     /**
@@ -62,14 +65,15 @@ public class TemperatureController {
      * @param temp The temperature (presumably of the desired player).
      */
     private void applyVanillaFreezing(Player player, int temp) {
+
+        int currentFreezeTicks = player.getFreezeTicks();
+
         if (temp <= -MAX_FREEZE) {
-            int max = player.getMaxFreezeTicks();
-            int next = Math.min(max, player.getFreezeTicks() + 20);
-            player.setFreezeTicks(next);
-        } else {
-            int next = Math.max(0, player.getFreezeTicks() - 40);
-            player.setFreezeTicks(next);
+            player.setFreezeTicks(currentFreezeTicks + INCREASE_FREEZING_SCALAR);
+        } else if (currentFreezeTicks > 0) {
+            player.setFreezeTicks(Math.max(0, currentFreezeTicks - DECREASE_FREEZING_SCALAR));
         }
+
     }
 
     /**

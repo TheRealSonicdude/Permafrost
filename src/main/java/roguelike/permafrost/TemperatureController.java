@@ -17,6 +17,8 @@ public class TemperatureController {
     public static final int INCREASE_FREEZING_SCALAR = 100;
     public static final int DECREASE_FREEZING_SCALAR = 45;
 
+    public static final int MAX_FREEZE_TICKS = 425;
+
     private final Map<UUID, Integer> temperature = new HashMap<>();
 
     /**
@@ -69,7 +71,13 @@ public class TemperatureController {
         int currentFreezeTicks = player.getFreezeTicks();
 
         if (temp <= -MAX_FREEZE) {
-            player.setFreezeTicks(currentFreezeTicks + INCREASE_FREEZING_SCALAR);
+
+            if (currentFreezeTicks >= MAX_FREEZE_TICKS) {
+                player.setFreezeTicks(MAX_FREEZE_TICKS);
+            } else {
+                player.setFreezeTicks(currentFreezeTicks + INCREASE_FREEZING_SCALAR);
+            }
+
         } else if (currentFreezeTicks > 0) {
             player.setFreezeTicks(Math.max(0, currentFreezeTicks - DECREASE_FREEZING_SCALAR));
         }

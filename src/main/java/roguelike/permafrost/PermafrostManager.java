@@ -157,7 +157,7 @@ public class PermafrostManager {
                         case CAMPFIRE -> { return HeatSource.CAMPFIRE; }
                         case FIRE -> { return HeatSource.FIRE; }
                         case LANTERN -> { return HeatSource.LANTERN; }
-                        case TORCH -> { return HeatSource.TORCH; }
+                        case TORCH, WALL_TORCH -> { return HeatSource.TORCH; }
                     }
                 }
             }

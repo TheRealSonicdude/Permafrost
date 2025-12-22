@@ -27,7 +27,9 @@ public class TemperatureController implements Listener {
 
     public static final int MAX_FREEZE_TICKS = 350;
 
-    public static final double EXTREME_FREEZE_EXTRA_DAMAGE = 2.0;
+    public static final double NORMAL_FREEZE_DAMAGE = 2.0;
+    public static final double EXTREME_FREEZE_EXTRA_DAMAGE = 3.0;
+
 
     private final Map<UUID, Integer> temperature = new HashMap<>();
 
@@ -104,6 +106,8 @@ public class TemperatureController implements Listener {
 
         if (temp <= -EXTREME_FREEZE_THRESHOLD) {
             event.setDamage(EXTREME_FREEZE_EXTRA_DAMAGE);
+        } else {
+            event.setDamage(NORMAL_FREEZE_DAMAGE);
         }
     }
 

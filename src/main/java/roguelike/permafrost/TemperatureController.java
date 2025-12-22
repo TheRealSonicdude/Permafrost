@@ -22,10 +22,10 @@ public class TemperatureController implements Listener {
 
     private static final int BAR_SIZE = 10;
 
-    public static final int INCREASE_FREEZING_SCALAR = 55;
-    public static final int DECREASE_FREEZING_SCALAR = 25;
+    public static final int INCREASE_FREEZING_SCALAR = 135;
+    public static final int DECREASE_FREEZING_SCALAR = 40;
 
-    public static final int MAX_FREEZE_TICKS = 300;
+    public static final int MAX_FREEZE_TICKS = 350;
 
     public static final double EXTREME_FREEZE_EXTRA_DAMAGE = 2.0;
 
@@ -82,10 +82,10 @@ public class TemperatureController implements Listener {
 
         if (temp <= -FREEZE_THRESHOLD) {
 
-            player.setFreezeTicks(Math.max(MAX_FREEZE_TICKS, currentFreezeTicks + INCREASE_FREEZING_SCALAR));
+            player.setFreezeTicks(Math.min(MAX_FREEZE_TICKS, currentFreezeTicks + INCREASE_FREEZING_SCALAR));
 
         } else if (currentFreezeTicks > 0) {
-            player.setFreezeTicks(Math.min(0, currentFreezeTicks - DECREASE_FREEZING_SCALAR));
+            player.setFreezeTicks(Math.max(0, currentFreezeTicks - DECREASE_FREEZING_SCALAR));
         }
 
     }

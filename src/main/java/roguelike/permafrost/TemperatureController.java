@@ -30,25 +30,29 @@ public class TemperatureController implements Listener {
     public static final double NORMAL_FREEZE_DAMAGE = 2.0;
     public static final double EXTREME_FREEZE_EXTRA_DAMAGE = 3.0;
 
-
     private final Map<UUID, Integer> temperature = new HashMap<>();
+
+    private final Map<UUID, Boolean> weatherExtraTick = new HashMap<>();
 
     /**
      * Loop method.
      */
-    public void tick(Player player, boolean heating, int heatCap, boolean coldContext) {
+    public void tick(Player player, boolean heating, int heatCap, boolean coldContext, boolean exposedToWeather) {
         UUID id = player.getUniqueId();
         int temp = temperature.getOrDefault(id, 0);
 
         if (heating) {
-            temp = Math.min(heatCap, temp + 1);
+            if (temp < heatCap) {
+                temp++;
+            }
         } else if (coldContext) {
-            temp = Math.max(-MAX_FREEZE, temp - 1);
+            temp--;
         } else {
-            // Drift toward neutral
             if (temp > 0) temp--;
-            if (temp < 0) temp++;
+            else if (temp < 0) temp++;
         }
+
+        temp = Math.max(-MAX_FREEZE, Math.min(MAX_HEAT, temp));
 
         temperature.put(id, temp);
 

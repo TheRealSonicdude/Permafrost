@@ -70,14 +70,16 @@ public class PermafrostManager {
         boolean coldContext =
                 env.isNight()
                         || !env.hasSkyAccess()
-                        || env.isColdBiome();
+                        || env.isColdBiome()
+                        || env.exposedToWeather();
 
         /// Actually controls the temperature logic!
         temperatureController.tick(
                 player,
                 heating,
                 source.cap(),
-                coldContext
+                coldContext,
+                env.exposedToWeather()
         );
     }
 
@@ -101,13 +103,21 @@ public class PermafrostManager {
              || biome == Biome.DRIPSTONE_CAVES
              || biome == Biome.DEEP_DARK;
 
-        return new EnvironmentContext(hasSkyAccess, isNight, isColdBiome);
+        boolean exposedToWeather =
+                hasSkyAccess && world.hasStorm();
+
+        boolean sunBlockedByWeather =
+                hasSkyAccess && world.hasStorm();
+
+        return new EnvironmentContext(hasSkyAccess, isNight, isColdBiome, exposedToWeather, sunBlockedByWeather);
     }
 
     private record EnvironmentContext(
             boolean hasSkyAccess,
             boolean isNight,
-            boolean isColdBiome
+            boolean isColdBiome,
+            boolean exposedToWeather,
+            boolean sunBlockedByWeather
     ) {}
 
     /**
@@ -145,7 +155,7 @@ public class PermafrostManager {
     private HeatSource getHeatSource(Player player, EnvironmentContext env) {
         Block block = player.getLocation().getBlock();
 
-        if (env.hasSkyAccess() && !env.isNight()) {
+        if (env.hasSkyAccess() && !env.isNight() && !env.sunBlockedByWeather()) {
             return HeatSource.SUN;
         }
 

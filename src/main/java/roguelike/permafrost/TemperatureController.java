@@ -3,25 +3,31 @@ package roguelike.permafrost;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public class TemperatureController {
+public class TemperatureController implements Listener {
 
     public static final int MAX_HEAT = 5; // Will become 10 once overheating gets implemented.
     public static final int MAX_FREEZE = 10;
 
     public static final int HEAT_THRESHOLD = 5;
     public static final int FREEZE_THRESHOLD = 5;
+    public static final int EXTREME_FREEZE_THRESHOLD = 8;
 
     private static final int BAR_SIZE = 10;
 
-    public static final int INCREASE_FREEZING_SCALAR = 100;
-    public static final int DECREASE_FREEZING_SCALAR = 45;
+    public static final int INCREASE_FREEZING_SCALAR = 55;
+    public static final int DECREASE_FREEZING_SCALAR = 25;
 
-    public static final int MAX_FREEZE_TICKS = 425;
+    public static final int MAX_FREEZE_TICKS = 300;
+
+    public static final double EXTREME_FREEZE_EXTRA_DAMAGE = 2.0;
 
     private final Map<UUID, Integer> temperature = new HashMap<>();
 
@@ -76,16 +82,29 @@ public class TemperatureController {
 
         if (temp <= -FREEZE_THRESHOLD) {
 
-            if (currentFreezeTicks >= MAX_FREEZE_TICKS) {
-                player.setFreezeTicks(MAX_FREEZE_TICKS);
-            } else {
-                player.setFreezeTicks(currentFreezeTicks + INCREASE_FREEZING_SCALAR);
-            }
+            player.setFreezeTicks(Math.max(MAX_FREEZE_TICKS, currentFreezeTicks + INCREASE_FREEZING_SCALAR));
 
         } else if (currentFreezeTicks > 0) {
-            player.setFreezeTicks(Math.max(0, currentFreezeTicks - DECREASE_FREEZING_SCALAR));
+            player.setFreezeTicks(Math.min(0, currentFreezeTicks - DECREASE_FREEZING_SCALAR));
         }
 
+    }
+
+    /**
+     * Listener which listens for when players freeze, and increase damage when players are cold enough.
+     * @param event An event which damaged a player.
+     */
+    @EventHandler
+    public void onFreezeDamage(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player)) return;
+
+        if (event.getCause() != EntityDamageEvent.DamageCause.FREEZE) return;
+
+        int temp = getTemperature(player);
+
+        if (temp <= -EXTREME_FREEZE_THRESHOLD) {
+            event.setDamage(EXTREME_FREEZE_EXTRA_DAMAGE);
+        }
     }
 
     /**

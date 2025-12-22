@@ -17,6 +17,8 @@ public class PermafrostManager {
 
     public PermafrostManager(JavaPlugin plugin) {
         this.plugin = plugin;
+
+        plugin.getServer().getPluginManager().registerEvents(temperatureController, plugin);
     }
 
     /**
